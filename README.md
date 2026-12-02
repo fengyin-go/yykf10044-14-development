@@ -17,6 +17,7 @@
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
+│   ├── tests/                覆根领材端到端场景测试（node --test）
 ├── .gitignore
 └── docker-compose.yml
 ```
@@ -59,6 +60,7 @@ npm run build
 | 修剪记录 | `pruning` | 修剪记录 | 修剪日期、修剪类型、修剪强度 |
 | 支撑桩 | `stake` | 支撑桩 | 桩体编号、安装日期、桩体材质 |
 | 覆根记录 | `mulch` | 覆根记录 | 覆根日期、覆盖材料、覆盖厚度 |
+| 覆根领材 | `mulchreq` | 领材袋 | 领料批单、苗床编号、袋号 |
 | 根系检查 | `root` | 根系检查 | 检查日期、根系深度、须根密度 |
 | 冠幅测量 | `canopy` | 冠幅测量 | 测量日期、东西冠幅、南北冠幅 |
 | 采种记录 | `seed` | 采种记录 | 采集日期、母树编号、种子数量 |
@@ -71,4 +73,8 @@ npm run build
   `frontend/src/data/seed.ts`。
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
+- 覆根领材（`/mulchreq`）有独立页面：手机领料可离线登记、恢复网络后同步，同一袋号跨手机
+  重传不重复扣减；仓管受潮登记、退袋确认与补发、整床完工和供苗出库核对都在
+  `frontend/src/api/mulchreq-service.ts` 与 `frontend/src/domain/mulchreq.ts`。
+  场景测试跑 `cd frontend && npm test`。
 - 想回到初始数据：清掉浏览器里 `nursery-marker:entries` 这一项，或调用 `resetModule(模块)`。

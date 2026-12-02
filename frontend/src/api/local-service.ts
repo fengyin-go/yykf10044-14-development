@@ -50,12 +50,24 @@ export function createEntry(key: string, values: Record<string, string>): Action
 
 export function runAction(key: string, id: number, action: string): ActionResult {
   const meta = moduleMeta(key)
-  const target = domainFor(key).actionTarget(action)
+  const domain = domainFor(key)
+  const rows = listRows(key)
+  const index = rows.findIndex((row) => Number(row.id) === id)
+  // 领域模块自己接管动作流转（如覆根领材的袋号状态机），共享层只负责落盘。
+  if ('runRowAction' in domain) {
+    if (index < 0) {
+      return { ok: false, message: `没有找到编号为 ${id} 的${meta.entity}` }
+    }
+    const result = domain.runRowAction(rows, index, action)
+    if (result.ok) {
+      saveRows(key, result.rows)
+    }
+    return { ok: result.ok, message: result.message }
+  }
+  const target = domain.actionTarget(action)
   if (!target) {
     return { ok: false, message: `${meta.entity}没有登记「${action}」这个动作` }
   }
-  const rows = listRows(key)
-  const index = rows.findIndex((row) => Number(row.id) === id)
   if (index < 0) {
     return { ok: false, message: `没有找到编号为 ${id} 的${meta.entity}` }
   }
